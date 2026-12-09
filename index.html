@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Шинэ жилийн урилга | Тотал Дистрибюшн ХХК</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Times New Roman", Times, serif; }
+
+    body {
+      background:
+        radial-gradient(circle at 20% 15%, rgba(255, 215, 115, 0.14), transparent 35%),
+        radial-gradient(circle at 80% 25%, rgba(220, 38, 38, 0.16), transparent 40%),
+        radial-gradient(circle at top, #182a3a 0%, #0d1520 55%, #070b10 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: "Times New Roman", Times, serif;
+      color: #fff8e7;
+      overflow-x: hidden;
+      padding: 20px;
+    }
+
+    /* Баярын дээд гэрлэн хэлхээ */
+    .garland {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 28px;
+      display: flex;
+      justify-content: space-around;
+      align-items: flex-start;
+      pointer-events: none;
+      z-index: 20;
+      border-bottom: 1px solid rgba(255, 215, 130, 0.25);
+    }
+
+    .bulb {
+      width: 9px;
+      height: 14px;
+      border-radius: 50%;
+      margin-top: 4px;
+      animation: twinkle 1.8s infinite alternate;
+    }
+    .bulb:nth-child(3n+1) { background: #ffd166; box-shadow: 0 0 10px #ffd166; animation-delay: 0s; }
+    .bulb:nth-child(3n+2) { background: #ff595e; box-shadow: 0 0 10px #ff595e; animation-delay: 0.6s; }
+    .bulb:nth-child(3n)   { background: #8ac926; box-shadow: 0 0 10px #8ac926; animation-delay: 1.2s; }
+
+    @keyframes twinkle {
+      0% { opacity: 0.35; transform: scale(0.9); }
+      100% { opacity: 1; transform: scale(1.15); }
+    }
+
+    /* Цас будрах эффект */
+    #snow-canvas {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Хөгжим удирдах товчлуур */
+    .music-bar {
+      position: fixed;
+      top: 34px;
+      right: 16px;
+      z-index: 100;
+      display: none;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .music-control {
+      background: rgba(25, 35, 50, 0.85);
+      border: 1px solid rgba(243, 210, 122, 0.7);
+      color: #f8e4a6;
+      padding: 8px 14px;
+      border-radius: 30px;
+      font-family: "Times New Roman", Times, serif;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+      transition: all 0.3s ease;
+    }
+    .music-control:hover {
+      background: rgba(212, 175, 55, 0.25);
+      transform: translateY(-1px);
+    }
+
+    /* Дугтуйны хэсэг */
+    .envelope-container {
+      position: relative;
+      z-index: 10;
+      text-align: center;
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+
+    .envelope-script-top {
+      font-family: "Times New Roman", Times, serif;
+      font-style: italic;
+      font-size: 30px;
+      color: #f7dc88;
+      text-shadow: 0 2px 14px rgba(247, 220, 136, 0.35);
+      margin-bottom: 10px;
+    }
+
+    .envelope {
+      position: relative;
+      width: 344px;
+      height: 234px;
+      background: linear-gradient(145deg, #9b111e 0%, #6b0812 60%, #48040b 100%);
+      border-radius: 14px;
+      box-shadow: 0 22px 55px rgba(0, 0, 0, 0.75), 0 0 30px rgba(243, 209, 118, 0.25);
+      border: 1.5px solid rgba(243, 209, 118, 0.65);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+
+    /* Дугтуйны дээд таг */
+    .flap {
+      position: absolute;
+      top: 0; left: 0;
+      width: 0; height: 0;
+      border-left: 172px solid transparent;
+      border-right: 172px solid transparent;
+      border-top: 132px solid #b51727;
+      transform-origin: top;
+      transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: 3;
+      filter: drop-shadow(0 5px 8px rgba(0, 0, 0, 0.45));
+    }
+
+    .envelope-title {
+      position: relative;
+      z-index: 2;
+      margin-top: 68px;
+      font-family: "Times New Roman", Times, serif;
+      font-size: 13px;
+      font-weight: bold;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: #f7e3a1;
+      padding: 0 14px;
+    }
+
+    /* Алтлаг лац товч */
+    .seal-btn {
+      position: relative;
+      z-index: 4;
+      margin-top: 14px;
+      background: linear-gradient(135deg, #fff0ba 0%, #e0b43b 48%, #a67612 100%);
+      color: #1c1002;
+      border: none;
+      padding: 12px 28px;
+      border-radius: 50px;
+      font-family: "Times New Roman", Times, serif;
+      font-weight: bold;
+      font-size: 18px;
+      box-shadow: 0 6px 22px rgba(243, 209, 118, 0.55);
+      cursor: pointer;
+      animation: glowPulse 2s infinite;
+    }
+
+    @keyframes glowPulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 6px 22px rgba(243, 209, 118, 0.45); }
+      50% { transform: scale(1.06); box-shadow: 0 8px 32px rgba(243, 209, 118, 0.85); }
+    }
+
+    /* Үндсэн урилгын хуудас */
+    .invitation-wrapper {
+      display: none;
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 530px;
+      background: linear-gradient(175deg, rgba(22, 34, 49, 0.96) 0%, rgba(13, 20, 31, 0.98) 100%);
+      border: 2px solid rgba(235, 198, 94, 0.85);
+      border-radius: 22px;
+      padding: 40px 28px;
+      text-align: center;
+      box-shadow: 0 28px 65px rgba(0, 0, 0, 0.88), inset 0 0 36px rgba(235, 198, 94, 0.14);
+      margin: 24px auto;
+    }
+
+    /* Доош зөөлөн урсаж гарч ирэх анимац */
+    .reveal-item {
+      opacity: 0;
+      transform: translateY(-24px);
+      transition: opacity 1.15s ease-out, transform 1.15s ease-out;
+    }
+    .reveal-item.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .company-badge {
+      display: inline-block;
+      font-family: "Times New Roman", Times, serif;
+      font-size: 14px;
+      font-weight: bold;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: #f3d06b;
+      border-bottom: 1px solid rgba(243, 208, 107, 0.45);
+      padding-bottom: 7px;
+      margin-bottom: 16px;
+    }
+
+    .festive-script {
+      font-family: "Times New Roman", Times, serif;
+      font-style: italic;
+      font-size: 28px;
+      color: #ffe28a;
+      line-height: 1.2;
+      text-shadow: 0 2px 16px rgba(255, 226, 138, 0.35);
+      margin-bottom: 6px;
+    }
+
+    .main-heading {
+      font-family: "Times New Roman", Times, serif;
+      font-size: 32px;
+      font-weight: bold;
+      line-height: 1.25;
+      background: linear-gradient(to right, #fff2be, #e5b842, #fff2be);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 10px;
+    }
+
+    .year-tag {
+      font-family: "Times New Roman", Times, serif;
+      font-size: 24px;
+      font-weight: bold;
+      color: #ffffff;
+      letter-spacing: 3px;
+      margin-bottom: 22px;
+    }
+
+    .divider {
+      width: 110px;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #e5b842, transparent);
+      margin: 0 auto 22px;
+    }
+
+    .greeting-text {
+      font-family: "Times New Roman", Times, serif;
+      font-size: 19px;
+      line-height: 1.75;
+      color: #fff6df;
+      font-weight: normal;
+      margin-bottom: 26px;
+      text-align: center;
+    }
+
+    .greeting-text strong {
+      color: #ffe082;
+      font-weight: bold;
+    }
+
+    .event-box {
+      background: rgba(255, 248, 225, 0.05);
+      border: 1px solid rgba(229, 184, 66, 0.4);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 26px;
+      text-align: left;
+    }
+
+    .event-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 14px;
+      font-family: "Times New Roman", Times, serif;
+      font-size: 16px;
+      line-height: 1.5;
+      color: #f8f2e2;
+    }
+    .event-row:last-child { margin-bottom: 0; }
+    .event-icon { font-size: 18px; }
+    .event-label {
+      color: #f3cf68;
+      font-weight: bold;
+      display: block;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 2px;
+    }
+
+    .action-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .btn-gold {
+      display: block;
+      background: linear-gradient(135deg, #f0c44b, #b38116);
+      color: #140c02;
+      text-decoration: none;
+      padding: 14px 20px;
+      border-radius: 12px;
+      font-family: "Times New Roman", Times, serif;
+      font-weight: bold;
+      font-size: 16px;
+      letter-spacing: 0.5px;
+      box-shadow: 0 6px 20px rgba(240, 196, 75, 0.3);
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+    .btn-gold:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 28px rgba(240, 196, 75, 0.5);
+    }
+
+    .footer-sign {
+      margin-top: 26px;
+      font-family: "Times New Roman", Times, serif;
+      font-style: italic;
+      font-size: 17px;
+      color: #f5deb3;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Баярын гэрлэн хэлхээ -->
+  <div class="garland" aria-hidden="true">
+    <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+    <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+    <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+    <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+  </div>
+
+  <!-- Цасны эффект -->
+  <canvas id="snow-canvas"></canvas>
+
+  <!-- Арын хөгжмийн удирдлага -->
+  <div class="music-bar" id="music-bar">
+    <button class="music-control" id="next-song-btn" onclick="switchMelody()">🎵 Ая солих (1/2)</button>
+    <button class="music-control" id="music-btn" onclick="toggleMusic()">🔊 Унтраах</button>
+  </div>
+
+  <!-- 1. Дугтуйны хэсэг -->
+  <div class="envelope-container" id="envelope-box">
+    <div class="envelope-script-top">Happy New Year</div>
+    <div class="envelope" onclick="openInvitation()">
+      <div class="flap" id="flap"></div>
+      <div class="envelope-title">Тотал Дистрибюшин ХХК • Өвөрхангай</div>
+      <button class="seal-btn">🎄 Урилга нээх</button>
+    </div>
+  </div>
+
+  <!-- 2. Доторх урилга (Зөөлөн доош урсаж гарч ирнэ) -->
+  <div class="invitation-wrapper" id="invitation">
+    <div class="company-badge reveal-item">Тотал Дистрибюшин ХХК • Өвөрхангай салбар</div>
+
+    <div class="festive-script reveal-item">Season’s Greetings</div>
+    <h1 class="main-heading reveal-item">Шинэ Жилийн Баярын<br>Хүндэтгэлийн Урилга</h1>
+    <div class="year-tag reveal-item">✦ 2026 – 2027 ✦</div>
+
+    <div class="divider reveal-item"></div>
+
+    <p class="greeting-text reveal-item">
+      Эрхэм хүндэт Тоталын ажилтан таныг улиран одож буй хуучин оноо амжилт бүтээлээр үдэж, угтан айлчлан ирж буй шинэ оноо баяр хөөр, урам зоригоор дүүрэн угтах <strong>“Тотал Дистрибюшн ХХК – Өвөрхангай салбарын”</strong> шинэ жилийн баярын цэнгүүнд хүрэлцэн ирэхийг урьж байна.
+    </p>
+
+    <div class="event-box reveal-item">
+      <div class="event-row">
+        <span class="event-icon">📅</span>
+        <div>
+          <span class="event-label">Хэзээ</span>
+          2026 оны 12-р сарын 11-ны өдөр, 18:00 цагт
+        </div>
+      </div>
+      <div class="event-row">
+        <span class="event-icon">📍</span>
+        <div>
+          <span class="event-label">Хаана</span>
+          Арвайхээр хот, Богд Ресторан / Хүлээн авалтын танхим
+        </div>
+      </div>
+      <div class="event-row">
+        <span class="event-icon">👔</span>
+        <div>
+          <span class="event-label">Хувцаслалт (Dress Code)</span>
+          Баярын гоёлын хувцас
+        </div>
+      </div>
+    </div>
+
+    <div class="action-buttons reveal-item">
+      <a href="https://maps.google.com/?q=Arvaikheer" target="_blank" class="btn-gold">📍 Байршил харах (Google Maps)</a>
+    </div>
+
+    <div class="footer-sign reveal-item">
+      Хүндэтгэсэн: Тотал Дистрибюшин ХХК-ийн Өвөрхангай салбар
+    </div>
+  </div>
+
+  <script>
+    // Гадны файлгүйгээр хөтөч дээр шууд тоглох шинэ жилийн ая (Web Audio API)
+    let audioCtx = null;
+    let isPlaying = false;
+    let noteTimer = null;
+    let noteIndex = 0;
+    let currentSong = 0;
+
+    // Нотуудын давтамж (Hz)
+    const N = {
+      C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.00, A4: 440.00, B4: 493.88,
+      C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, R: 0
+    };
+
+    const songs = [
+      // 1. Jingle Bells
+      [
+        [N.E4, 0.25], [N.E4, 0.25], [N.E4, 0.5],
+        [N.E4, 0.25], [N.E4, 0.25], [N.E4, 0.5],
+        [N.E4, 0.25], [N.G4, 0.25], [N.C4, 0.35], [N.D4, 0.15], [N.E4, 0.9],
+        [N.F4, 0.25], [N.F4, 0.25], [N.F4, 0.35], [N.F4, 0.15],
+        [N.F4, 0.25], [N.E4, 0.25], [N.E4, 0.25], [N.E4, 0.25],
+        [N.E4, 0.25], [N.D4, 0.25], [N.D4, 0.25], [N.E4, 0.25], [N.D4, 0.5], [N.G4, 0.5],
+        [N.E4, 0.25], [N.E4, 0.25], [N.E4, 0.5],
+        [N.E4, 0.25], [N.E4, 0.25], [N.E4, 0.5],
+        [N.E4, 0.25], [N.G4, 0.25], [N.C4, 0.35], [N.D4, 0.15], [N.E4, 0.9],
+        [N.F4, 0.25], [N.F4, 0.25], [N.F4, 0.35], [N.F4, 0.15],
+        [N.F4, 0.25], [N.E4, 0.25], [N.E4, 0.25], [N.E4, 0.25],
+        [N.G4, 0.25], [N.G4, 0.25], [N.F4, 0.25], [N.D4, 0.25], [N.C4, 1.0], [N.R, 0.4]
+      ],
+      // 2. We Wish You a Merry Christmas
+      [
+        [N.D4, 0.3], [N.G4, 0.3], [N.G4, 0.15], [N.A4, 0.15], [N.G4, 0.15], [N.F4, 0.15],
+        [N.E4, 0.3], [N.E4, 0.3], [N.E4, 0.3],
+        [N.A4, 0.3], [N.A4, 0.15], [N.B4, 0.15], [N.A4, 0.15], [N.G4, 0.15],
+        [N.F4, 0.3], [N.D4, 0.3], [N.D4, 0.3],
+        [N.B4, 0.3], [N.B4, 0.15], [N.C5, 0.15], [N.B4, 0.15], [N.A4, 0.15],
+        [N.G4, 0.3], [N.E4, 0.3], [N.D4, 0.15], [N.D4, 0.15],
+        [N.E4, 0.3], [N.A4, 0.3], [N.F4, 0.3], [N.G4, 0.8], [N.R, 0.4]
+      ]
+    ];
+
+    function playBellTone(freq, duration) {
+      if (!audioCtx || freq === 0) return;
+      const now = audioCtx.currentTime;
+
+      const osc1 = audioCtx.createOscillator();
+      const osc2 = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+
+      // Зөөлөн хөгжмийн хайрцаг / хонхны дуугаралт
+      osc1.type = 'sine';
+      osc2.type = 'triangle';
+      osc1.frequency.setValueAtTime(freq, now);
+      osc2.frequency.setValueAtTime(freq * 2, now);
+
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(0.14, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + duration * 1.4);
+
+      osc1.connect(gain);
+      osc2.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      osc1.start(now);
+      osc2.start(now);
+      osc1.stop(now + duration * 1.45);
+      osc2.stop(now + duration * 1.45);
+    }
+
+    function playNextNote() {
+      if (!isPlaying) return;
+      const melody = songs[currentSong];
+      const [freq, dur] = melody[noteIndex];
+      playBellTone(freq, dur);
+
+      noteIndex = (noteIndex + 1) % melody.length;
+      noteTimer = setTimeout(playNextNote, dur * 1000);
+    }
+
+    function startMusic() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      if (!isPlaying) {
+        isPlaying = true;
+        playNextNote();
+      }
+      document.getElementById('music-btn').innerHTML = '🔊 Унтраах';
+    }
+
+    function stopMusic() {
+      isPlaying = false;
+      clearTimeout(noteTimer);
+      document.getElementById('music-btn').innerHTML = '🔇 Асаах';
+    }
+
+    function toggleMusic() {
+      if (isPlaying) {
+        stopMusic();
+      } else {
+        startMusic();
+      }
+    }
+
+    function switchMelody() {
+      clearTimeout(noteTimer);
+      currentSong = (currentSong + 1) % songs.length;
+      noteIndex = 0;
+      document.getElementById('next-song-btn').innerHTML = `🎵 Ая солих (${currentSong + 1}/${songs.length})`;
+      if (!isPlaying) {
+        startMusic();
+      } else {
+        playNextNote();
+      }
+    }
+
+    function openInvitation() {
+      const flap = document.getElementById('flap');
+      const envelopeBox = document.getElementById('envelope-box');
+      const invitation = document.getElementById('invitation');
+      const musicBar = document.getElementById('music-bar');
+
+      flap.style.transform = 'rotateX(180deg)';
+      startMusic();
+      musicBar.style.display = 'flex';
+
+      setTimeout(() => {
+        envelopeBox.style.opacity = '0';
+        envelopeBox.style.transform = 'scale(0.9)';
+
+        setTimeout(() => {
+          envelopeBox.style.display = 'none';
+          invitation.style.display = 'block';
+
+          const items = document.querySelectorAll('.reveal-item');
+          items.forEach((item, index) => {
+            setTimeout(() => {
+              item.classList.add('visible');
+            }, index * 320);
+          });
+        }, 500);
+      }, 600);
+    }
+
+    // Цас будрах анимац
+    const canvas = document.getElementById('snow-canvas');
+    const ctx = canvas.getContext('2d');
+    let width = canvas.width = window.innerWidth;
+    let height = canvas.height = window.innerHeight;
+
+    window.addEventListener('resize', () => {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    });
+
+    const flakes = Array.from({ length: 70 }, () => ({
+      x: Math.random() * width,
+      y: Math.random() * height,
+      r: Math.random() * 3 + 1,
+      d: Math.random() * 1 + 0.4
+    }));
+
+    function drawSnow() {
+      ctx.clearRect(0, 0, width, height);
+      ctx.fillStyle = 'rgba(255, 250, 235, 0.78)';
+      ctx.beginPath();
+      flakes.forEach(f => {
+        ctx.moveTo(f.x, f.y);
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      });
+      ctx.fill();
+      flakes.forEach(f => {
+        f.y += f.d;
+        f.x += Math.sin(f.y * 0.01) * 0.5;
+        if (f.y > height) {
+          f.y = -5;
+          f.x = Math.random() * width;
+        }
+      });
+      requestAnimationFrame(drawSnow);
+    }
+    drawSnow();
+  </script>
+
+</body>
+</html>
